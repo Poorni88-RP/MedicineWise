@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+medicine_tracker.db
+medicine_tracker.db-journal
+medicine_tracker.db-shm
+medicine_tracker.db-wal

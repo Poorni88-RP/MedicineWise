@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <title>MedicineWise | Learn. Check. Manage.</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="MedicineWise home">
+      <span class="brand-icon" aria-hidden="true">+</span>
+      <span>Medicine<span class="brand-accent">Wise</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#inventory">My medicines</a>
+      <a href="#learn">Learn</a>
+      <a href="#coach">Ask the coach</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A FRIENDLY MEDICINE-SAFETY LEARNING HUB</p>
+        <h1>Small checks.<br><span>Safer habits.</span></h1>
+        <p class="hero-lead">Learn how to read medicine labels, store medicines responsibly, keep track of expiry dates, and find safe disposal guidance.</p>
+        <a class="button button-primary hero-button" href="#learn">Explore the safety guide <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="bottle">
+          <div class="bottle-cap"></div>
+          <div class="bottle-label"><span>CHECK</span><strong>LABEL</strong><i></i><i></i><i></i></div>
+        </div>
+        <div class="floating-note note-check">✓ Check the label</div>
+        <div class="floating-note note-store">⌂ Store safely</div>
+      </div>
+    </section>
+
+    <aside class="safety-banner" role="note">
+      <span class="banner-mark" aria-hidden="true">!</span>
+      <p><strong>Education, not medical advice.</strong> This site never decides whether you should start, stop, change, or take a medicine. Follow your package and prescription instructions; ask a pharmacist or healthcare professional about personal questions.</p>
+    </aside>
+
+    <section id="inventory" class="section-block">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PRACTICAL TOOL · YOUR DEVICE</p>
+          <h2>Medicine home list</h2>
+          <p class="section-intro">Keep expiry details visible. Your list is saved locally in this app.</p>
+        </div>
+        <button id="export-button" class="button button-outline" type="button">Export my list (CSV)</button>
+      </div>
+
+      <div class="stats-grid" aria-label="Medicine inventory totals">
+        <article class="stat-card stat-good"><span>In date</span><strong id="count-in-date">0</strong><small>More than 30 days left</small></article>
+        <article class="stat-card stat-soon"><span>Check soon</span><strong id="count-soon">0</strong><small>Due within 30 days</small></article>
+        <article class="stat-card stat-expired"><span>Past recorded date</span><strong id="count-expired">0</strong><small>Check package and ask a pharmacist</small></article>
+      </div>
+
+      <div class="inventory-layout">
+        <section class="panel form-panel" aria-labelledby="form-heading">
+          <div class="panel-heading">
+            <span class="step-bubble">01</span>
+            <div><p class="eyebrow">ADD OR EDIT</p><h3 id="form-heading">Medicine details</h3></div>
+          </div>
+          <form id="medicine-form">
+            <input id="editing-id" type="hidden">
+            <label for="medicine-name">Medicine name</label>
+            <input id="medicine-name" type="text" maxlength="120" autocomplete="off" placeholder="For example, Vitamin D" required>
+
+            <label for="expiry-month">Expiry month and year on package</label>
+            <input id="expiry-month" type="month" required>
+            <p class="field-help">For a month-only label, the tracker uses the month's final day. Always check the package itself.</p>
+
+            <label for="opened-discard-date">Discard date after opening <span class="optional">(optional)</span></label>
+            <input id="opened-discard-date" type="date">
+            <p class="field-help">Enter this only if the package or leaflet gives a shorter date after opening. Do not guess it.</p>
+
+            <div class="form-actions">
+              <button id="save-button" class="button button-primary" type="submit">Add to my list</button>
+              <button id="cancel-edit-button" class="button button-outline" type="button" hidden>Cancel edit</button>
+            </div>
+            <p id="form-error" class="error-message" role="alert" hidden></p>
+          </form>
+          <p class="local-note"><span aria-hidden="true">🔒</span> Names and dates stay in the local SQLite database on this computer.</p>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="list-heading">
+          <div class="list-heading-row">
+            <div class="panel-heading">
+              <span class="step-bubble step-blue">02</span>
+              <div><p class="eyebrow">TRACK & LEARN</p><h3 id="list-heading">Your medicines</h3></div>
+            </div>
+            <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh medicine list">↻</button>
+          </div>
+
+          <div class="list-controls">
+            <label class="sr-only" for="medicine-search">Search medicines</label>
+            <input id="medicine-search" type="search" placeholder="Search by name…">
+            <label class="sr-only" for="status-filter">Filter by expiry status</label>
+            <select id="status-filter">
+              <option value="all">All statuses</option>
+              <option value="in_date">In date</option>
+              <option value="expiring_soon">Check soon</option>
+              <option value="expired">Past date</option>
+            </select>
+          </div>
+          <p id="load-error" class="error-message" role="alert" hidden></p>
+          <div id="medicine-list" class="medicine-list" aria-live="polite"></div>
+          <div class="decision-key">
+            <strong>How is status decided?</strong>
+            <span>Package month → final day of month → compare with today. If entered, an earlier after-opening discard date takes priority.</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="learn" class="section-block learning-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LEARN IN PLAIN LANGUAGE</p>
+          <h2>Medicine safety, step by step</h2>
+          <p class="section-intro">Useful everyday habits for children, students, families, and caregivers.</p>
+        </div>
+      </div>
+      <div class="learning-grid">
+        <article class="lesson-card lesson-green">
+          <span class="lesson-number">01 · CHECK</span>
+          <h3>Read the label every time</h3>
+          <p>Check the medicine name, expiry date, storage instructions, and any after-opening directions. Ask a pharmacist if the label is unclear or damaged.</p>
+          <details><summary>Why does this matter?</summary><p>Different products can have different directions. The package and prescription are the source to follow—not this tracker.</p></details>
+        </article>
+        <article class="lesson-card lesson-yellow">
+          <span class="lesson-number">02 · STORE</span>
+          <h3>Keep it in the right place</h3>
+          <p>Follow the label. Keep medicines in original packaging, away from heat and moisture, and out of sight and reach of children and pets.</p>
+          <details><summary>Should every medicine go in a fridge?</summary><p>No. Refrigerate only when the package or leaflet says to. The wrong conditions can affect some products.</p></details>
+        </article>
+        <article class="lesson-card lesson-blue">
+          <span class="lesson-number">03 · MANAGE</span>
+          <h3>Keep a simple home list</h3>
+          <p>Record the expiry month shown on the package. Some products also have a shorter discard date after opening; enter it only when the label gives one.</p>
+          <details><summary>What does this tracker calculate?</summary><p>It compares today with the package month-end and, if entered, the after-opening discard date. It does not identify a medicine or verify your entry.</p></details>
+        </article>
+        <article class="lesson-card lesson-rose">
+          <span class="lesson-number">04 · DISPOSE</span>
+          <h3>Ask before throwing away</h3>
+          <p>Ask a pharmacy or local waste authority about take-back options. Follow the label and local official guidance.</p>
+          <details><summary>Can I flush it?</summary><p>Do not flush medicine or put it in household waste unless the package or local official guidance specifically says to.</p></details>
+        </article>
+      </div>
+      <article class="date-example" aria-labelledby="date-example-heading">
+        <div class="date-example-copy">
+          <p class="eyebrow">A SIMPLE DATE EXAMPLE</p>
+          <h3 id="date-example-heading">How does the tracker compare dates?</h3>
+          <p>Imagine a package that shows <strong>June 2027</strong>. For its reminder, the tracker uses <strong>June 30, 2027</strong>, then compares that date with today.</p>
+          <p>If the leaflet also gives a shorter discard-after-opening date, that earlier date is used for the reminder. Only enter a date printed in the product instructions—never guess it.</p>
+        </div>
+        <ol class="date-timeline" aria-label="Example of the date reminder steps">
+          <li><span class="timeline-dot">1</span><span><strong>Read the package</strong><small>Expiry month: June 2027</small></span></li>
+          <li><span class="timeline-dot">2</span><span><strong>Set the comparison date</strong><small>Month-end: June 30, 2027</small></span></li>
+          <li><span class="timeline-dot">3</span><span><strong>Compare with today</strong><small>Earlier printed discard date takes priority</small></span></li>
+        </ol>
+      </article>
+    </section>
+
+    <section id="coach" class="section-block coach-section">
+      <div class="coach-card">
+        <div class="coach-copy">
+          <p class="eyebrow">INTERACTIVE LEARNING · RULE-GUIDED</p>
+          <h2>Ask the Medicine Safety Coach</h2>
+          <p>Choose a general topic or ask a short question. The local assistant matches it to reviewed educational guidance. It does not use an external AI service or give personal treatment advice.</p>
+          <div class="prompt-chips" aria-label="Example questions">
+            <button class="prompt-chip" type="button" data-question="How should medicines be stored?">Storage</button>
+            <button class="prompt-chip" type="button" data-question="How do I dispose of unused medicine?">Disposal</button>
+            <button class="prompt-chip" type="button" data-question="What should I know about expiry dates?">Expiry</button>
+            <button class="prompt-chip" type="button" data-question="What if I missed a dose?">Missed dose</button>
+          </div>
+        </div>
+        <form id="coach-form" class="coach-form">
+          <label for="coach-question">Your general safety question</label>
+          <textarea id="coach-question" maxlength="500" rows="3" placeholder="For example: Why should medicine stay in its original package?" required></textarea>
+          <div class="coach-form-footer">
+            <span id="coach-count">0 / 500</span>
+            <button class="button button-primary" type="submit">Ask the coach</button>
+          </div>
+          <p id="coach-error" class="error-message" role="alert" hidden></p>
+          <article id="coach-answer" class="coach-answer" aria-live="polite" hidden>
+            <div class="answer-label"><span aria-hidden="true">✦</span> LEARNING ANSWER</div>
+            <h3 id="answer-title"></h3>
+            <p id="answer-text"></p>
+            <div class="coach-explanation">
+              <p><strong>What I detected:</strong> <span id="answer-detected"></span></p>
+              <p><strong>Why:</strong> <span id="answer-why"></span></p>
+              <p><strong>How I decided:</strong> <span id="answer-basis"></span></p>
+              <p><strong>Suggested next step:</strong> <span id="answer-recommendation"></span></p>
+              <p><strong>What you can learn:</strong> <span id="answer-learning"></span></p>
+            </div>
+            <p class="answer-caveat">General education only. For advice about a specific medicine or person, ask a pharmacist or healthcare professional.</p>
+          </article>
+        </form>
+      </div>
+    </section>
+
+    <section class="section-block quiz-section" aria-labelledby="quiz-heading">
+      <div class="quiz-card">
+        <div>
+          <p class="eyebrow">QUICK KNOWLEDGE CHECK</p>
+          <h2 id="quiz-heading">Three small safety checks</h2>
+          <p>Try three everyday examples. Each answer includes a short explanation to help you remember the lesson.</p>
+        </div>
+        <form id="quiz-form">
+          <p id="quiz-progress" class="quiz-progress" aria-live="polite"></p>
+          <fieldset id="quiz-question" class="quiz-question">
+            <legend></legend>
+            <div id="quiz-options"></div>
+          </fieldset>
+          <button id="quiz-submit" class="button button-dark" type="submit">Check my answer</button>
+          <button id="quiz-next" class="button button-outline" type="button" hidden>Next question</button>
+          <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div><strong>MedicineWise</strong><span>Learn · Check · Manage responsibly</span></div>
+      <p>Not medical advice. Never start, stop, change, or take medicine based on this app. Follow the label and consult a qualified professional.</p>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
